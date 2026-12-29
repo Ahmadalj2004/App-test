@@ -1,0 +1,436 @@
+:root {
+  --text: #fff8f2;
+  --ink: #3b2148;
+  --muted: rgba(255, 248, 242, 0.78);
+  --panel: rgba(48, 22, 68, 0.62);
+  --panel-border: rgba(255, 255, 255, 0.28);
+  --key: #fff4ea;
+  --key-text: #3b2148;
+  --fn: #ffe08a;
+  --op: #ff8a4c;
+  --op-text: #fffaf4;
+  --eq: #3ee0b0;
+  --eq-text: #14382c;
+  --photo: #ff6b9d;
+  --logo: #7c6cff;
+  --shadow: 0 18px 40px rgba(40, 10, 50, 0.35);
+  --radius: 32px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  font-family: "Nunito", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  color: var(--text);
+  background: #ff7ab8;
+  min-height: 100vh;
+  min-height: 100dvh;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bg-layer,
+.bg-scrim,
+.blob {
+  position: fixed;
+  pointer-events: none;
+}
+
+.bg-layer,
+.bg-scrim {
+  inset: 0;
+}
+
+.bg-layer {
+  z-index: 0;
+  background:
+    radial-gradient(900px 520px at 8% -8%, #ffe566 0%, transparent 55%),
+    radial-gradient(720px 480px at 108% 6%, #7c6cff 0%, transparent 52%),
+    radial-gradient(680px 460px at 50% 112%, #3ee0b0 0%, transparent 50%),
+    linear-gradient(165deg, #ff6b9d 0%, #ff8f6b 42%, #7b5cff 100%);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.bg-scrim {
+  z-index: 1;
+  background: linear-gradient(
+    180deg,
+    rgba(70, 20, 70, 0.12) 0%,
+    rgba(40, 12, 55, 0.28) 100%
+  );
+}
+
+body.has-photo .bg-scrim {
+  background: linear-gradient(
+    180deg,
+    rgba(28, 10, 36, 0.38) 0%,
+    rgba(20, 8, 30, 0.55) 100%
+  );
+}
+
+.blob {
+  z-index: 1;
+  border-radius: 50%;
+  filter: blur(2px);
+  opacity: 0.55;
+  animation: floaty 7s ease-in-out infinite;
+}
+
+.blob-a {
+  width: 140px;
+  height: 140px;
+  left: -36px;
+  top: 18%;
+  background: #ffe566;
+}
+
+.blob-b {
+  width: 110px;
+  height: 110px;
+  right: -24px;
+  bottom: 16%;
+  background: #3ee0b0;
+  animation-delay: -2.4s;
+}
+
+body.has-photo .blob {
+  opacity: 0.18;
+}
+
+.page {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  height: 100vh;
+  min-height: 100dvh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding:
+    calc(12px + var(--safe-top))
+    calc(14px + var(--safe-right))
+    calc(12px + var(--safe-bottom))
+    calc(14px + var(--safe-left));
+  gap: 8px;
+}
+
+.brand-bar,
+.customize,
+.status,
+.calc {
+  width: min(430px, 100%);
+}
+
+.brand-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-slot {
+  width: 56px;
+  height: 56px;
+  flex: 0 0 56px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 8px 18px rgba(70, 20, 70, 0.18);
+  overflow: hidden;
+}
+
+.logo-slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 6px;
+  background: #fff;
+}
+
+.logo-fallback {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 1.6rem;
+  color: #ff6b9d;
+  animation: twinkle 2.4s ease-in-out infinite;
+}
+
+.brand {
+  margin: 0;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-shadow: 0 2px 10px rgba(50, 10, 50, 0.25);
+}
+
+.hint {
+  margin: 2px 0 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.customize {
+  display: grid;
+  gap: 8px;
+}
+
+.customize-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.btn {
+  appearance: none;
+  border: 0;
+  min-height: 48px;
+  border-radius: 16px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: #fff;
+  cursor: pointer;
+  position: relative;
+  box-shadow: 0 6px 0 rgba(40, 12, 50, 0.18);
+}
+
+.btn-photo {
+  background: var(--photo);
+}
+
+.btn-logo {
+  background: var(--logo);
+}
+
+.btn:not(.btn-photo):not(.btn-logo) {
+  background: rgba(48, 22, 68, 0.55);
+  border: 1px solid var(--panel-border);
+}
+
+.btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 3px 0 rgba(40, 12, 50, 0.18);
+}
+
+.btn:disabled {
+  color: rgba(255, 248, 242, 0.72);
+  background: rgba(48, 22, 68, 0.42);
+  cursor: default;
+  transform: none;
+  box-shadow: none;
+}
+
+.btn:focus-visible,
+.btn:focus-within,
+.key:focus-visible {
+  outline: 3px solid #ffe566;
+  outline-offset: 2px;
+}
+
+.status {
+  min-height: 1.25em;
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-align: center;
+}
+
+.calc {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 14px 12px 12px;
+  border-radius: var(--radius);
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(22px) saturate(1.4);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+}
+
+.display {
+  padding: 4px 8px 12px;
+  text-align: right;
+}
+
+.expression {
+  min-height: 1.3em;
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 700;
+  word-break: break-all;
+}
+
+.result {
+  margin-top: 2px;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: clamp(2.4rem, 11vw, 3.3rem);
+  font-weight: 700;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  word-break: break-all;
+}
+
+.result.is-pop {
+  animation: pop 280ms ease;
+}
+
+.keys {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(5, minmax(56px, 1fr));
+  gap: 8px;
+  min-height: 0;
+}
+
+.key {
+  appearance: none;
+  border: 0;
+  border-radius: 20px;
+  min-height: 56px;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 1.45rem;
+  font-weight: 650;
+  color: var(--key-text);
+  background: var(--key);
+  cursor: pointer;
+  box-shadow: 0 5px 0 rgba(70, 30, 40, 0.16);
+  transition: transform 90ms ease, filter 90ms ease;
+}
+
+.key:active {
+  transform: translateY(3px) scale(0.98);
+  box-shadow: 0 2px 0 rgba(70, 30, 40, 0.16);
+}
+
+.key-fn {
+  background: var(--fn);
+  color: #5a3b08;
+  font-size: 1.2rem;
+}
+
+.key-fn svg {
+  display: block;
+  margin: 0 auto;
+}
+
+.key-op {
+  background: var(--op);
+  color: var(--op-text);
+}
+
+.key-eq {
+  background: var(--eq);
+  color: var(--eq-text);
+  grid-row: span 2;
+}
+
+.key-zero {
+  grid-column: span 2;
+}
+
+@keyframes floaty {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    transform: scale(1.12) rotate(12deg);
+  }
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.86);
+  }
+  70% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (hover: hover) {
+  .key:hover {
+    filter: brightness(1.04);
+  }
+
+  .btn:hover {
+    filter: brightness(1.05);
+  }
+}
+
+@media (min-width: 768px) {
+  .page {
+    justify-content: center;
+    height: auto;
+    min-height: 100dvh;
+    padding-top: calc(24px + var(--safe-top));
+  }
+
+  .calc {
+    flex: 0 1 auto;
+    min-height: 560px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blob,
+  .logo-fallback,
+  .result.is-pop,
+  .key,
+  .btn {
+    animation: none;
+    transition: none;
+  }
+}
