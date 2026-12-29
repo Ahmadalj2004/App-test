@@ -3,33 +3,59 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#1a1630" />
+  <meta name="theme-color" content="#ff6b9d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="format-detection" content="telephone=no" />
   <title>Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <div class="bg-layer" id="bg-layer" aria-hidden="true"></div>
   <div class="bg-scrim" aria-hidden="true"></div>
+  <div class="blob blob-a" aria-hidden="true"></div>
+  <div class="blob blob-b" aria-hidden="true"></div>
 
   <main class="page">
-    <header class="toolbar">
-      <p class="brand">Calculator</p>
-      <p class="hint">Change the background from this screen.</p>
+    <header class="brand-bar">
+      <div class="logo-slot" id="logo-slot">
+        <img id="logo-img" alt="Business logo" hidden />
+        <span class="logo-fallback" id="logo-fallback" aria-hidden="true">✦</span>
+      </div>
+      <div class="brand-copy">
+        <p class="brand">Calculator</p>
+        <p class="hint">Your photo. Your logo.</p>
+      </div>
     </header>
+
+    <section class="customize" aria-label="Appearance">
+      <div class="customize-row" role="group" aria-label="Background photo">
+        <label class="btn btn-photo" for="bg-upload">
+          <span id="bg-upload-label">Choose photo</span>
+          <input id="bg-upload" class="file-input" type="file" accept="image/*" />
+        </label>
+        <button type="button" class="btn" id="bg-clear" disabled>
+          Clear photo
+        </button>
+      </div>
+      <div class="customize-row" role="group" aria-label="Business logo">
+        <label class="btn btn-logo" for="logo-upload">
+          <span id="logo-upload-label">Add logo</span>
+          <input id="logo-upload" class="file-input" type="file" accept="image/*" />
+        </label>
+        <button type="button" class="btn" id="logo-clear" disabled>
+          Clear logo
+        </button>
+      </div>
+    </section>
 
     <p class="status" id="status" role="status" aria-live="polite"></p>
 
     <section class="calc" aria-label="Calculator">
-      <div class="bg-controls" role="group" aria-label="Background photo">
-        <label class="btn" for="bg-upload">
-          <span id="bg-upload-label">Choose image</span>
-          <input id="bg-upload" class="file-input" type="file" accept="image/*" />
-        </label>
-        <button type="button" class="btn" id="bg-clear" disabled>
-          Clear background
-        </button>
-      </div>
-
       <div class="display" aria-live="polite" aria-atomic="true">
         <div class="expression" id="expression"></div>
         <div class="result" id="result">0</div>
@@ -38,7 +64,7 @@
       <div class="keys" role="group" aria-label="Keys">
         <button type="button" class="key key-fn" data-action="clear" aria-label="Clear">AC</button>
         <button type="button" class="key key-fn" data-action="backspace" aria-label="Backspace">
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+          <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false">
             <path fill="currentColor" d="M9.2 5h11.3A1.5 1.5 0 0 1 22 6.5v11a1.5 1.5 0 0 1-1.5 1.5H9.2a1.5 1.5 0 0 1-1.16-.54L2.3 12.7a1.1 1.1 0 0 1 0-1.4l5.74-5.76A1.5 1.5 0 0 1 9.2 5Zm1.3 4.05a.9.9 0 0 0 0 1.27L12.23 12l-1.73 1.73a.9.9 0 1 0 1.27 1.27L13.5 13.27 15.23 15a.9.9 0 1 0 1.27-1.27L14.77 12l1.73-1.73A.9.9 0 0 0 15.23 9.0L13.5 10.73 11.77 9.05a.9.9 0 0 0-1.27 0Z"/>
           </svg>
         </button>

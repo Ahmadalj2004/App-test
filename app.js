@@ -1,15 +1,22 @@
 (() => {
-  const STORAGE_KEY = "calculator-background";
-  const MAX_EDGE = 1600;
+  const BG_KEY = "calculator-background";
+  const LOGO_KEY = "calculator-logo";
+  const BG_MAX_EDGE = 1600;
+  const LOGO_MAX_EDGE = 512;
   const MAX_STORED_CHARS = 1_800_000;
 
   const expressionEl = document.getElementById("expression");
   const resultEl = document.getElementById("result");
   const statusEl = document.getElementById("status");
   const bgLayer = document.getElementById("bg-layer");
-  const uploadInput = document.getElementById("bg-upload");
-  const uploadLabel = document.getElementById("bg-upload-label");
+  const bgInput = document.getElementById("bg-upload");
+  const bgLabel = document.getElementById("bg-upload-label");
   const clearBgBtn = document.getElementById("bg-clear");
+  const logoInput = document.getElementById("logo-upload");
+  const logoLabel = document.getElementById("logo-upload-label");
+  const clearLogoBtn = document.getElementById("logo-clear");
+  const logoImg = document.getElementById("logo-img");
+  const logoFallback = document.getElementById("logo-fallback");
 
   const state = {
     current: "0",
@@ -47,6 +54,12 @@
 
   function currentNumber() {
     return Number(state.current);
+  }
+
+  function popResult() {
+    resultEl.classList.remove("is-pop");
+    void resultEl.offsetWidth;
+    resultEl.classList.add("is-pop");
   }
 
   function render() {
@@ -153,6 +166,7 @@
     state.overwrite = true;
     resultEl.textContent = state.current;
     expressionEl.textContent = `${left} ${op} ${right} =`;
+    popResult();
   }
 
   function backspace() {
@@ -228,65 +242,63 @@
     statusEl.textContent = message;
   }
 
-  function applyBackground(dataUrl) {
-    if (dataUrl) {
-      bgLayer.style.backgroundImage = `url("${dataUrl}")`;
-      document.body.classList.add("has-photo");
-      uploadLabel.textContent = "Change image";
-      clearBgBtn.disabled = false;
-    } else {
-      bgLayer.style.backgroundImage = "";
-      document.body.classList.remove("has-photo");
-      uploadLabel.textContent = "Choose image";
-      clearBgBtn.disabled = true;
-    }
-  }
-
-  function persistBackground(dataUrl) {
+  function persist(key, dataUrl) {
     try {
-      if (dataUrl) localStorage.setItem(STORAGE_KEY, dataUrl);
-      else localStorage.removeItem(STORAGE_KEY);
+      if (dataUrl) localStorage.setItem(key, dataUrl);
+      else localStorage.removeItem(key);
       return true;
     } catch (err) {
       return false;
     }
   }
 
-  function loadStoredBackground() {
+  function readStored(key) {
     try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored && stored.startsWith("data:image/")) {
-        applyBackground(stored);
-        return;
-      }
+      const stored = localStorage.getItem(key);
+      if (stored && stored.startsWith("data:image/")) return stored;
     } catch (err) {
-      // Ignore storage access issues; the default background still works.
+      // Ignore storage access issues.
     }
-    applyBackground("");
+    return "";
   }
 
-  function compressImage(file) {
+  function applyBackground(dataUrl) {
+    if (dataUrl) {
+      bgLayer.style.backgroundImage = `url("${dataUrl}")`;
+      document.body.classList.add("has-photo");
+      bgLabel.textContent = "Change photo";
+      clearBgBtn.disabled = false;
+    } else {
+      bgLayer.style.backgroundImage = "";
+      document.body.classList.remove("has-photo");
+      bgLabel.textContent = "Choose photo";
+      clearBgBtn.disabled = true;
+    }
+  }
+
+  function applyLogo(dataUrl) {
+    if (dataUrl) {
+      logoImg.src = dataUrl;
+      logoImg.hidden = false;
+      logoFallback.hidden = true;
+      logoLabel.textContent = "Change logo";
+      clearLogoBtn.disabled = false;
+    } else {
+      logoImg.removeAttribute("src");
+      logoImg.hidden = true;
+      logoFallback.hidden = false;
+      logoLabel.textContent = "Add logo";
+      clearLogoBtn.disabled = true;
+    }
+  }
+
+  function loadImage(file) {
     return new Promise((resolve, reject) => {
       const url = URL.createObjectURL(file);
       const image = new Image();
       image.onload = () => {
         URL.revokeObjectURL(url);
-        const scale = Math.min(1, MAX_EDGE / Math.max(image.width, image.height));
-        const width = Math.max(1, Math.round(image.width * scale));
-        const height = Math.max(1, Math.round(image.height * scale));
-        const canvas = document.createElement("canvas");
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(image, 0, 0, width, height);
-
-        let quality = 0.84;
-        let dataUrl = canvas.toDataURL("image/jpeg", quality);
-        while (dataUrl.length > MAX_STORED_CHARS && quality > 0.42) {
-          quality -= 0.12;
-          dataUrl = canvas.toDataURL("image/jpeg", quality);
-        }
-        resolve(dataUrl);
+        resolve(image);
       };
       image.onerror = () => {
         URL.revokeObjectURL(url);
@@ -296,37 +308,104 @@
     });
   }
 
-  async function handleFile(file) {
+  function drawScaled(image, maxEdge) {
+    const scale = Math.min(1, maxEdge / Math.max(image.width, image.height));
+    const width = Math.max(1, Math.round(image.width * scale));
+    const height = Math.max(1, Math.round(image.height * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(image, 0, 0, width, height);
+    return canvas;
+  }
+
+  async function compressBackground(file) {
+    const image = await loadImage(file);
+    const canvas = drawScaled(image, BG_MAX_EDGE);
+    let quality = 0.84;
+    let dataUrl = canvas.toDataURL("image/jpeg", quality);
+    while (dataUrl.length > MAX_STORED_CHARS && quality > 0.42) {
+      quality -= 0.12;
+      dataUrl = canvas.toDataURL("image/jpeg", quality);
+    }
+    return dataUrl;
+  }
+
+  async function compressLogo(file) {
+    const image = await loadImage(file);
+    const canvas = drawScaled(image, LOGO_MAX_EDGE);
+    let dataUrl = canvas.toDataURL("image/png");
+    if (dataUrl.length > MAX_STORED_CHARS) {
+      dataUrl = canvas.toDataURL("image/jpeg", 0.86);
+    }
+    return dataUrl;
+  }
+
+  async function handleBackground(file) {
     if (!file) return;
     if (!file.type.startsWith("image/")) {
       showStatus("Please choose an image file.");
       return;
     }
-    showStatus("Setting background…");
+    showStatus("Setting photo…");
     try {
-      const dataUrl = await compressImage(file);
+      const dataUrl = await compressBackground(file);
       applyBackground(dataUrl);
-      const saved = persistBackground(dataUrl);
+      const saved = persist(BG_KEY, dataUrl);
       showStatus(
         saved
-          ? "Background saved. It will stay after reload."
-          : "Background applied for this visit, but it was too large to remember."
+          ? "Photo saved. It will stay after reload."
+          : "Photo applied for this visit, but it was too large to remember."
       );
     } catch (err) {
       showStatus(err.message || "Could not use that image.");
     }
   }
 
-  uploadInput.addEventListener("change", () => {
-    const file = uploadInput.files && uploadInput.files[0];
-    handleFile(file);
-    uploadInput.value = "";
+  async function handleLogo(file) {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      showStatus("Please choose an image file.");
+      return;
+    }
+    showStatus("Setting logo…");
+    try {
+      const dataUrl = await compressLogo(file);
+      applyLogo(dataUrl);
+      const saved = persist(LOGO_KEY, dataUrl);
+      showStatus(
+        saved
+          ? "Logo saved. It will stay after reload."
+          : "Logo applied for this visit, but it was too large to remember."
+      );
+    } catch (err) {
+      showStatus(err.message || "Could not use that image.");
+    }
+  }
+
+  bgInput.addEventListener("change", () => {
+    const file = bgInput.files && bgInput.files[0];
+    handleBackground(file);
+    bgInput.value = "";
+  });
+
+  logoInput.addEventListener("change", () => {
+    const file = logoInput.files && logoInput.files[0];
+    handleLogo(file);
+    logoInput.value = "";
   });
 
   clearBgBtn.addEventListener("click", () => {
     applyBackground("");
-    persistBackground("");
-    showStatus("Background cleared.");
+    persist(BG_KEY, "");
+    showStatus("Photo cleared.");
+  });
+
+  clearLogoBtn.addEventListener("click", () => {
+    applyLogo("");
+    persist(LOGO_KEY, "");
+    showStatus("Logo cleared.");
   });
 
   ["dragenter", "dragover"].forEach((type) => {
@@ -337,9 +416,10 @@
   window.addEventListener("drop", (event) => {
     event.preventDefault();
     const file = event.dataTransfer && event.dataTransfer.files[0];
-    handleFile(file);
+    handleBackground(file);
   });
 
-  loadStoredBackground();
+  applyBackground(readStored(BG_KEY));
+  applyLogo(readStored(LOGO_KEY));
   render();
 })();
